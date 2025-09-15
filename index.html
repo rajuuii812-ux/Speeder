@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Call SMS Bomber</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      background: #000;
+      color: #0f0;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+    }
+
+    /* RED Matrix Canvas Background */
+    canvas#matrixCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(0, 0, 0, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    #splashScreen h1 {
+      font-size: 3.5rem;
+      color: #ff0000;
+      text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000;
+      letter-spacing: 0.3em;
+      font-weight: bold;
+      user-select: none;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 80px auto;
+      padding: 20px;
+      border: 2px solid #ff0000;
+      background-color: rgba(0, 0, 0, 0.95);
+      border-radius: 10px;
+      box-shadow: 0 0 15px #ff0000;
+      opacity: 0;
+      transition: opacity 1s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .container.active {
+      opacity: 1;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ff4444;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 1.1rem;
+      border: 1px solid #ff0000;
+      background: #000;
+      color: #ff0000;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1rem;
+      background: #ff0000;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow: 0 0 10px #ff0000;
+    }
+
+    button:disabled {
+      background: #440000;
+      cursor: not-allowed;
+    }
+
+    .counter {
+      margin-top: 10px;
+      text-align: center;
+      font-weight: bold;
+      color: #ff4444;
+    }
+
+    #attackLog {
+      margin-top: 15px;
+      max-height: 250px;
+      overflow-y: auto;
+      font-size: 0.95rem;
+      color: #ff4444;
+    }
+
+    .line {
+      margin-bottom: 5px;
+    }
+
+    /* AATACK Alert in center */
+    #attackAlert {
+      position: fixed;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.5rem;
+      color: red;
+      font-weight: bold;
+      text-shadow:
+        0 0 10px red,
+        0 0 20px red,
+        0 0 30px red;
+      z-index: 9998;
+      display: none;
+      animation: shake 0.3s infinite alternate;
+      user-select: none;
+      letter-spacing: 8px;
+    }
+
+    @keyframes shake {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      25% { transform: translate(-50%, -48%) rotate(-1deg); }
+      50% { transform: translate(-50%, -50%) rotate(1deg); }
+      75% { transform: translate(-50%, -52%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(-1deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Matrix Background -->
+  <canvas id="matrixCanvas"></canvas>
+
+  <!-- Splash Screen -->
+  <div id="splashScreen">
+    <h1>DARK HACKER</h1>
+  </div>
+
+  <!-- AATACK Alert -->
+  <div id="attackAlert">☠️ AATACK ☠️</div>
+
+  <!-- Main UI -->
+  <div class="container" id="mainContainer">
+    <h2>💥 CALL SMS BOMBER - OTP ATTACK SIMULATION 💥</h2>
+    <input type="text" id="targetNumber" placeholder="Enter 10-digit Number" maxlength="10" />
+    <button id="start">Start Attack</button>
+    <div class="counter" id="countDisplay">Total OTPs Sent: 0</div>
+    <div id="attackLog"></div>
+  </div>
+
+  <script>
+    // Matrix RED Background
+    const canvas = document.getElementById("matrixCanvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const letters = "01";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+
+    for (let x = 0; x < columns; x++) {
+      drops[x] = 1;
+    }
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ff0000";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawMatrix, 33);
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+
+    // Splash screen handling
+    const splashScreen = document.getElementById('splashScreen');
+    const mainContainer = document.getElementById('mainContainer');
+    const attackAlert = document.getElementById('attackAlert');
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        splashScreen.style.display = 'none';
+        mainContainer.classList.add('active');
+        document.body.style.overflow = 'auto';
+      }, 3000);
+    });
+
+    // Attack logic
+    const startBtn = document.getElementById('start');
+    const targetInput = document.getElementById('targetNumber');
+    const countDisplay = document.getElementById('countDisplay');
+    const attackLog = document.getElementById('attackLog');
+
+    let attackInterval;
+    let count = 0;
+    let lastTarget = '';
+
+    function isValidNumber(number) {
+      return /^[0-9]{10}$/.test(number);
+    }
+
+    function getRandomDelay() {
+      return Math.floor(Math.random() * 250) + 100;
+    }
+
+    function startAttack() {
+      const number = targetInput.value.trim();
+      if (!isValidNumber(number)) {
+        alert("❌ Invalid number! Enter 10-digit valid number.");
+        return;
+      }
+      if (attackInterval && lastTarget === number) {
+        alert("⚠️ Already attacking this number.");
+        return;
+      }
+
+      startBtn.disabled = true;
+      targetInput.disabled = true;
+      count = 0;
+      lastTarget = number;
+      countDisplay.textContent = `Total OTPs Sent: 0`;
+      attackLog.innerHTML = '';
+
+      // Show AATACK alert for 3 seconds
+      attackAlert.style.display = 'block
